@@ -1,0 +1,69 @@
+[nodes]
+count=5
+--------------
+
+id=0
+label=pain
+pos={498.193604, 817.534302}
+background_id=1
+edge_count=1
+0
+
+id=1
+label=suffering
+pos={1246.284424, 1008.021851}
+background_id=3
+edge_count=4
+0
+1
+2
+3
+
+id=2
+label=large boke
+pos={1547.950928, 1908.021973}
+background_id=1
+edge_count=1
+1
+
+id=3
+label=bepsi
+pos={2522.950928, 2048.021973}
+background_id=1
+edge_count=1
+3
+
+id=4
+label=breasts image
+pos={2698.060059, 1311.720703}
+background_id=0
+edge_count=1
+2
+
+[edges]
+count=4
+--------------
+
+id=0
+node_id_a=0
+pos_a={426.000000, 551.000000}
+node_id_a=0
+pos_b={726.000000, 508.000000}
+
+id=1
+node_id_a=1
+pos_a={32.000000, 537.000000}
+node_id_a=1
+pos_b={102.000000, 379.000000}
+
+id=2
+node_id_a=1
+pos_a={528.000000, 402.000000}
+node_id_a=1
+pos_b={698.000000, 379.000000}
+
+id=3
+node_id_a=1
+pos_a={438.000000, 523.000000}
+node_id_a=1
+pos_b={403.000000, 226.000000}
