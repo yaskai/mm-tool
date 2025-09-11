@@ -8,10 +8,8 @@
 void MapInit(Map *map) {
 	map->selected_node = -1;
 
-	map->backgrounds = (Texture2D*)malloc(sizeof(Texture2D) * 64);
-	for(uint8_t i = 0; i < 4; i++) {
+	for(uint8_t i = 0; i < 4; i++) 
 		map->backgrounds[i] = LoadTexture(TextFormat("resources/bg%d.png", i));
-	}
 }
 
 void MapUpdate(Map *map) {
@@ -24,6 +22,9 @@ void MapUpdate(Map *map) {
 
 	if(IsKeyPressed(KEY_W))
 		MapWrite(map, "test.bvg");
+
+	if(IsKeyPressed(KEY_O))
+		MapRead(map, "test.bvg");
 }
 
 void MapDraw(Map *map) {
@@ -61,7 +62,6 @@ void MapDraw(Map *map) {
 
 void MapRead(Map *map, char *file_path) {
 	FILE *pF = fopen(file_path, "r");	
-
 	if(!pF) {
 		printf("ERROR: Could not load file: %s\n", file_path);
 		return;
@@ -79,11 +79,23 @@ void MapRead(Map *map, char *file_path) {
 	Node *curr_node = NULL;
 	Edge *curr_edge = NULL;
 
+	Node nodes[255] = {0};
+	Edge edges[255] = {0};
+
 	while(fgets(line, sizeof(line), pF)) {
 		char *eq = strchr(line, '=');
 		if(!eq) {
-			if(line[0] == '[') section++;
-			return;
+			if(line[0] == '[') 
+				// Set section
+				section++;
+			else if(line[0] == '_') {
+				// Set node edge reference indices
+				unsigned char e;
+				sscanf(line, "_%hhu", &e);
+				curr_node->edges[curr_node->edge_count++] = e;
+			}
+
+			continue;
 		}
 
 		*eq = '\0';
@@ -91,20 +103,88 @@ void MapRead(Map *map, char *file_path) {
 		char *val = eq + 1;
 
 		if(section == 0) {
-			if(strcmp(key, "count") == 0)
+			if(strcmp(key, "count") == 0) {
 				sscanf(val, "%hhu", &map->node_count);
-
-			if(strcmp(key, "id") == 0) {
-				uint8_t id;
+				continue;
 			}
-								
 
+			// Get id, set current node pointer
+			if(strcmp(key, "id") == 0) {
+				unsigned char id;
+				sscanf(val, "%hhu", &id); 
+
+				nodes[id].id = id;
+				curr_node = &nodes[id];
+
+				continue;
+			}
+
+			// Copy label  
+			if(strcmp(key, "label") == 0) { 
+				memcpy(curr_node->label, val, sizeof(curr_node->label));
+				continue;
+			}
+
+			// Get editor position
+			if(strcmp(key, "pos") == 0) {
+				sscanf(val, "{%f, %f}", &curr_node->position.x, &curr_node->position.y);			
+				continue;
+			}
+
+			// Get background index
+			if(strcmp(key, "background_id") == 0) {
+				char bg_id;
+				sscanf(val, "%hhu", &bg_id);
+				curr_node->bg_id = bg_id;	
+				continue;
+			}
+			
 		} else if(section == 1) {
-			if(strcmp(key, "count") == 0)
+			if(strcmp(key, "count") == 0) {
 				sscanf(val, "%hhu", &map->edge_count);
+				continue;
+			}
+
+			// Get id set current edge pointer
+			if(strcmp(key, "id") == 0) {
+				unsigned char id;
+				sscanf(val, "%hhu", &id); 
+
+				curr_edge = &edges[id];
+				continue;
+			}
+
+			if(strcmp(key, "node_id_a") == 0) {
+				unsigned char n;
+				sscanf(val, "%hhu", &n);
+				curr_edge->nodes[0] = n;
+				continue;
+			}
+
+			if(strcmp(key, "node_id_b") == 0) {
+				unsigned char n;
+				sscanf(val, "%hhu", &n);
+				curr_edge->nodes[1] = n;
+				continue;
+			}
+
+			if(strcmp(key, "pos_a") == 0) { 
+				sscanf(val, "{%f, %f}", &curr_edge->points[0].x, &curr_edge->points[0].y);
+				continue;
+			}
+
+			if(strcmp(key, "pos_b") == 0) {
+				sscanf(val, "{%f, %f}", &curr_edge->points[1].x, &curr_edge->points[1].y);
+				continue;
+			}
 		}
 	}
 
+	// Copy structs
+	memcpy(map->nodes, nodes, sizeof(nodes));
+	memcpy(map->edges, edges, sizeof(edges));
+
+	// Close file
 	fclose(pF);
 }
 
@@ -126,11 +206,10 @@ void MapWrite(Map *map, char *file_path) {
 		fprintf(pF, "label=%s\n", node->label);
 		fprintf(pF, "pos={%f, %f}\n", node->position.x, node->position.y);
 		fprintf(pF, "background_id=%d\n", node->bg_id);
-		fprintf(pF, "edge_count=%d\n", node->edge_count);
+		//fprintf(pF, "edge_count=%d\n", node->edge_count);
 
-		for(uint8_t n = 0; n < map->nodes[i].edge_count; n++) {
-			fprintf(pF, "%d\n", node->edges[n]);
-		}
+		for(uint8_t n = 0; n < map->nodes[i].edge_count; n++)
+			fprintf(pF, "_%d\n", node->edges[n]);
 	}
 
 	fputs("\n[edges]\n", pF);
@@ -145,7 +224,7 @@ void MapWrite(Map *map, char *file_path) {
 		fprintf(pF, "node_id_a=%d\n", edge->nodes[0]);
 		fprintf(pF, "pos_a={%f, %f}\n", edge->points[0].x, edge->points[0].y);
 
-		fprintf(pF, "node_id_a=%d\n", edge->nodes[0]);
+		fprintf(pF, "node_id_b=%d\n", edge->nodes[1]);
 		fprintf(pF, "pos_b={%f, %f}\n", edge->points[1].x, edge->points[1].y); 
 	}
 
@@ -212,15 +291,13 @@ void EdgeAdd(Map *map, uint8_t node_a, uint8_t node_b) {
 		nodes[i]->edges[nodes[i]->edge_count++] = map->edge_count;
 	}
 
-	map->selected_node = -1;
+	map->selected_node = node_b;
 
 	map->edge_count++;
 }
 
 void EdgeRemove(Map *map, uint8_t id) {
-	if(map->edge_count == 0) {
-		return;
-	}
+	if(map->edge_count == 0) return;
 
 	Edge *edge = &map->edges[id];	
 
@@ -241,7 +318,7 @@ void EdgeRemove(Map *map, uint8_t id) {
 				map->nodes[i].edges[n]--;
 		}
 	}
- }
+}
 
 void EdgeRemoveFromNode(Map *map, Node *node, int16_t edge_id) {
 	// Find edge id in node

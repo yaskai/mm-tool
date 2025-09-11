@@ -10,6 +10,7 @@
 int main() {
 	unsigned int ww = 1600, wh = 900, rr = 60;
 
+	// Read configuration
 	Config conf = (Config){0};
 	if(ConfigRead(&conf, "settings.conf")) {
 		ww = conf.window_w;
@@ -55,6 +56,7 @@ int main() {
 			
 		EndMode2D();
 
+		// Update and render ui elements
 		UiUpdate(&ui);
 
 		EndDrawing();

@@ -27,7 +27,7 @@ void CursorUpdate(Cursor *cursor, float dt) {
 	for(uint8_t i = 0; i < cursor->map->node_count; i++) {
 		Node *node = &cursor->map->nodes[i];
 
-		if((node->flags & NODE_ACTIVE) == 0) continue;
+		//if((node->flags & NODE_ACTIVE) == 0) continue;
 		
 		node->flags &= ~NODE_HOVER;
 		if(CheckCollisionPointCircle(cursor->world_pos, node->position, 128)) {
@@ -41,8 +41,11 @@ void CursorUpdate(Cursor *cursor, float dt) {
 		cursor->map->nodes[hover_id].flags |= NODE_SELECTED;
 	}
 	
-	if(hover_id > -1 && IsKeyPressed(KEY_X))
+	if(hover_id > -1 && IsKeyPressed(KEY_X)) {
 		NodeRemove(cursor->map, hover_id);
+		cursor->map->selected_node = -1;
+		hover_id = -1;
+	}
 	
 	if(cursor->map->selected_node > -1 && hover_id > -1 && cursor->map->selected_node != hover_id) {
 		if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT))

@@ -44,7 +44,7 @@ typedef struct {
 
 	Rectangle *cam_rec;
 
-	Texture2D *backgrounds;
+	Texture2D backgrounds[16];
 } Map;
 
 void MapInit(Map *map);

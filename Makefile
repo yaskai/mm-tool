@@ -9,67 +9,67 @@ ifndef verbose
 endif
 
 ifeq ($(config),debug_x64)
-  mm_tool_config = debug_x64
+  beaver_editor_config = debug_x64
   raylib_config = debug_x64
 
 else ifeq ($(config),debug_x86)
-  mm_tool_config = debug_x86
+  beaver_editor_config = debug_x86
   raylib_config = debug_x86
 
 else ifeq ($(config),debug_arm64)
-  mm_tool_config = debug_arm64
+  beaver_editor_config = debug_arm64
   raylib_config = debug_arm64
 
 else ifeq ($(config),release_x64)
-  mm_tool_config = release_x64
+  beaver_editor_config = release_x64
   raylib_config = release_x64
 
 else ifeq ($(config),release_x86)
-  mm_tool_config = release_x86
+  beaver_editor_config = release_x86
   raylib_config = release_x86
 
 else ifeq ($(config),release_arm64)
-  mm_tool_config = release_arm64
+  beaver_editor_config = release_arm64
   raylib_config = release_arm64
 
 else ifeq ($(config),debug_rgfw_x64)
-  mm_tool_config = debug_rgfw_x64
+  beaver_editor_config = debug_rgfw_x64
   raylib_config = debug_rgfw_x64
 
 else ifeq ($(config),debug_rgfw_x86)
-  mm_tool_config = debug_rgfw_x86
+  beaver_editor_config = debug_rgfw_x86
   raylib_config = debug_rgfw_x86
 
 else ifeq ($(config),debug_rgfw_arm64)
-  mm_tool_config = debug_rgfw_arm64
+  beaver_editor_config = debug_rgfw_arm64
   raylib_config = debug_rgfw_arm64
 
 else ifeq ($(config),release_rgfw_x64)
-  mm_tool_config = release_rgfw_x64
+  beaver_editor_config = release_rgfw_x64
   raylib_config = release_rgfw_x64
 
 else ifeq ($(config),release_rgfw_x86)
-  mm_tool_config = release_rgfw_x86
+  beaver_editor_config = release_rgfw_x86
   raylib_config = release_rgfw_x86
 
 else ifeq ($(config),release_rgfw_arm64)
-  mm_tool_config = release_rgfw_arm64
+  beaver_editor_config = release_rgfw_arm64
   raylib_config = release_rgfw_arm64
 
 else
   $(error "invalid configuration $(config)")
 endif
 
-PROJECTS := mm-tool raylib
+PROJECTS := beaver_editor raylib
 
 .PHONY: all clean help $(PROJECTS) 
 
 all: $(PROJECTS)
 
-mm-tool: raylib
-ifneq (,$(mm_tool_config))
-	@echo "==== Building mm-tool ($(mm_tool_config)) ===="
-	@${MAKE} --no-print-directory -C build/build_files -f mm-tool.make config=$(mm_tool_config)
+beaver_editor: raylib
+ifneq (,$(beaver_editor_config))
+	@echo "==== Building beaver_editor ($(beaver_editor_config)) ===="
+	@${MAKE} --no-print-directory -C build/build_files -f beaver_editor.make config=$(beaver_editor_config)
 endif
 
 raylib:
@@ -79,7 +79,7 @@ ifneq (,$(raylib_config))
 endif
 
 clean:
-	@${MAKE} --no-print-directory -C build/build_files -f mm-tool.make clean
+	@${MAKE} --no-print-directory -C build/build_files -f beaver_editor.make clean
 	@${MAKE} --no-print-directory -C build/build_files -f raylib.make clean
 
 help:
@@ -102,7 +102,7 @@ help:
 	@echo "TARGETS:"
 	@echo "   all (default)"
 	@echo "   clean"
-	@echo "   mm-tool"
+	@echo "   beaver_editor"
 	@echo "   raylib"
 	@echo ""
 	@echo "For more information, see https://github.com/premake/premake-core/wiki"
