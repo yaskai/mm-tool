@@ -17,7 +17,7 @@ int main() {
 		rr = conf.refresh_rate;
 	};
 
-	SetConfigFlags(FLAG_WINDOW_HIGHDPI | FLAG_FULLSCREEN_MODE);
+	SetConfigFlags(FLAG_WINDOW_HIGHDPI);
 	InitWindow(ww, wh, "Raylib Project");
 	SetTargetFPS(rr);
 

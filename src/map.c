@@ -74,7 +74,35 @@ void MapRead(Map *map, char *file_path) {
 	memset(map->edges, 0, sizeof(map->edges));
 
 	char line[128];
+	short section = -1;
+
+	Node *curr_node = NULL;
+	Edge *curr_edge = NULL;
+
 	while(fgets(line, sizeof(line), pF)) {
+		char *eq = strchr(line, '=');
+		if(!eq) {
+			if(line[0] == '[') section++;
+			return;
+		}
+
+		*eq = '\0';
+		char *key = line;
+		char *val = eq + 1;
+
+		if(section == 0) {
+			if(strcmp(key, "count") == 0)
+				sscanf(val, "%hhu", &map->node_count);
+
+			if(strcmp(key, "id") == 0) {
+				uint8_t id;
+			}
+								
+
+		} else if(section == 1) {
+			if(strcmp(key, "count") == 0)
+				sscanf(val, "%hhu", &map->edge_count);
+		}
 	}
 
 	fclose(pF);

@@ -17,8 +17,9 @@ void CursorUpdate(Cursor *cursor, float dt) {
 	if(cursor->flags & CURSOR_LOCK_UI) return;
 
 	CursorCamControls(cursor, dt);
-
-	if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+	
+	//if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+	if(IsKeyPressed(KEY_A)) {
 		NodeAdd(cursor->map, cursor->world_pos);
 	}
 
@@ -70,7 +71,8 @@ void CursorCamControls(Cursor *cursor, float dt) {
 
 	cursor->world_pos = GetScreenToWorld2D(cursor->screen_pos, *cam);
 
-	if(IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
+	//if(IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
+	if(IsMouseButtonDown(MOUSE_RIGHT_BUTTON)) {
 		if((cursor->flags & CURSOR_PAN_CAM) == 0) pan_down_pos = cursor->world_pos;
 		cursor->flags |= CURSOR_PAN_CAM;
 
