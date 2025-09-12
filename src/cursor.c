@@ -73,7 +73,7 @@ void CursorCamControls(Cursor *cursor, float dt) {
 	}
 
 	cursor->world_pos = GetScreenToWorld2D(cursor->screen_pos, *cam);
-
+	
 	//if(IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
 	if(IsMouseButtonDown(MOUSE_RIGHT_BUTTON)) {
 		if((cursor->flags & CURSOR_PAN_CAM) == 0) pan_down_pos = cursor->world_pos;

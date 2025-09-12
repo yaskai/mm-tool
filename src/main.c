@@ -18,6 +18,7 @@ int main() {
 		rr = conf.refresh_rate;
 	};
 
+	// Open window
 	SetConfigFlags(FLAG_WINDOW_HIGHDPI);
 	InitWindow(ww, wh, "Raylib Project");
 	SetTargetFPS(rr);
@@ -50,10 +51,13 @@ int main() {
 
 		BeginDrawing();
 		ClearBackground(BLACK);
+		
+		// Draw with camera transformations
 		BeginMode2D(cam);
 	
 		MapDraw(&map);
-			
+
+		// Draw with no transformations	
 		EndMode2D();
 
 		// Update and render ui elements

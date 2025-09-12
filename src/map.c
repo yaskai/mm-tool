@@ -3,13 +3,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include "raylib.h"
+#include "include/raygui.h"
 #include "map.h"
 
 void MapInit(Map *map) {
 	map->selected_node = -1;
 
-	for(uint8_t i = 0; i < 4; i++) 
-		map->backgrounds[i] = LoadTexture(TextFormat("resources/bg%d.png", i));
+	// Load backgrounds
+	map->bg_list = LoadDirectoryFiles("resources/render");
+
+	for(uint8_t i = 0; i < map->bg_list.count; i++) 
+		map->backgrounds[i] = LoadTexture(map->bg_list.paths[i]);
 }
 
 void MapUpdate(Map *map) {
@@ -55,8 +59,10 @@ void MapDraw(Map *map) {
 
 	for(uint8_t i = 0; i < map->node_count; i++) {
 		if(!CheckCollisionCircleRec(map->nodes[i].position, 128, *map->cam_rec)) continue;	
+		Node *node = &map->nodes[i];
 
 		DrawText(map->nodes[i].label, map->nodes[i].position.x - 64, map->nodes[i].position.y + 140, 64, RAYWHITE);
+		//GuiDrawText(node->label, (Rectangle){node->position.x, node->position.y, 320, 128}, TEXT_ALIGN_LEFT, RAYWHITE);
 	}
 }
 
@@ -292,7 +298,6 @@ void EdgeAdd(Map *map, uint8_t node_a, uint8_t node_b) {
 	}
 
 	map->selected_node = node_b;
-
 	map->edge_count++;
 }
 

@@ -48,25 +48,27 @@ void UiUpdate(Ui *ui) {
 		//DrawText(node->label, ui->room_bg_rec.x + 32, ui->room_bg_rec.y - 32, 20, RAYWHITE);
 		DrawRectangleRec(ui->room_bg_rec, ColorAlpha(BLACK, 0.5f));
 
-		if(GuiButton(ui->node_label_rec, " "))
+		if(GuiButton(ui->node_label_rec, ""))
 			ui->flags ^= UI_RENAME_NODE;
 
 		// Rename node
 		GuiTextBox(ui->node_label_rec, node->label, 32, (ui->flags & UI_RENAME_NODE));
 
 		// Draw background texture if available 
-		if(node->bg_id > -1) 
-			DrawTextureV(map->backgrounds[node->bg_id], (Vector2){ui->room_bg_rec.x, ui->room_bg_rec.y}, WHITE);
+		if(node->bg_id > -1) { 
+			Texture2D *bg = &map->backgrounds[node->bg_id];
+			DrawTexturePro(*bg, (Rectangle){0, 0, bg->width, bg->height}, ui->room_bg_rec, (Vector2){0, 0}, 0, WHITE);
+		}
 		
 		// Change room background
 		if(GuiButton(ui->bg_dec_rec, TextFormat("#%d#", ICON_ARROW_LEFT_FILL))) {	
 			node->bg_id--;
-			if(node->bg_id < 0) node->bg_id = 4; 
+			if(node->bg_id < 0) node->bg_id = map->bg_list.count-1; 
 		}
 
 		if(GuiButton(ui->bg_inc_rec, TextFormat("#%d#", ICON_ARROW_RIGHT_FILL))) {	
 			node->bg_id++;
-			if(node->bg_id > 4) node->bg_id = 0; 
+			if(node->bg_id > map->bg_list.count-1) node->bg_id = 0; 
 		}
 
 		DrawRectangleRec((Rectangle){ui->bg_inc_rec.x + 100, ui->bg_inc_rec.y, 200, ui->bg_inc_rec.height}, ColorAlpha(BLACK, 0.8f));

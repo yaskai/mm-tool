@@ -39,12 +39,14 @@ typedef struct {
 
 	int16_t selected_node;	// Index of currently selected node, -1 for none
 
+	FilePathList bg_list;
+
 	Node nodes[UINT8_MAX];
 	Edge edges[UINT8_MAX];
 
 	Rectangle *cam_rec;
 
-	Texture2D backgrounds[16];
+	Texture2D backgrounds[32];
 } Map;
 
 void MapInit(Map *map);
