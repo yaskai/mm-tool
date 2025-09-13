@@ -8,6 +8,7 @@
 #include "ui.h"
 
 int main() {
+	SetTraceLogLevel(LOG_ERROR);
 	unsigned int ww = 1600, wh = 900, rr = 60;
 
 	// Read configuration
@@ -66,6 +67,7 @@ int main() {
 		EndDrawing();
 	}
 
+	MapClose(&map);
 	CloseWindow();
 
 	return 0;

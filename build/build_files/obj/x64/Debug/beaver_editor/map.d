@@ -37,7 +37,7 @@ obj/x64/Debug/beaver_editor/map.o: ../../src/map.c \
  /usr/include/bits/stdlib-float.h /usr/include/string.h \
  /usr/include/strings.h ../external/raylib-master/src/raylib.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/15.2.1/include/stdbool.h \
- ../../src/map.h
+ ../../src/include/raygui.h ../../src/map.h
 /usr/include/stdc-predef.h:
 /usr/include/stdio.h:
 /usr/include/bits/libc-header-start.h:
@@ -103,4 +103,5 @@ obj/x64/Debug/beaver_editor/map.o: ../../src/map.c \
 /usr/include/strings.h:
 ../external/raylib-master/src/raylib.h:
 /usr/lib/gcc/x86_64-pc-linux-gnu/15.2.1/include/stdbool.h:
+../../src/include/raygui.h:
 ../../src/map.h:

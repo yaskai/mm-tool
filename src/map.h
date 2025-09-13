@@ -52,9 +52,14 @@ typedef struct {
 void MapInit(Map *map);
 void MapUpdate(Map *map);
 void MapDraw(Map *map);
+void MapClose(Map *map);
 
 void MapRead(Map *map, char *file_path);
 void MapWrite(Map *map, char *file_path);
+
+typedef void(*ParseLineFn)(Map *map, short *sector, uint8_t *curr_id);
+void ParseLineNodes(Map *map, short *sector, uint8_t *curr_id);
+void ParseLineEdges(Map *map, short *sector, uint8_t *curr_id);
 
 void NodeAdd(Map *map, Vector2 position);
 void NodeRemove(Map *map, uint8_t id);

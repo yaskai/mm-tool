@@ -6,14 +6,18 @@
 #include "include/raygui.h"
 #include "map.h"
 
+ParseLineFn parse_line_fns[2] = {};
+
 void MapInit(Map *map) {
 	map->selected_node = -1;
 
-	// Load backgrounds
+	// Load background textures
+	puts("Loading backgrounds...");
 	map->bg_list = LoadDirectoryFiles("resources/render");
-
-	for(uint8_t i = 0; i < map->bg_list.count; i++) 
+	for(uint8_t i = 0; i < map->bg_list.count; i++) {
 		map->backgrounds[i] = LoadTexture(map->bg_list.paths[i]);
+		printf("Loading backgroud[%d]: %s\n", i, map->bg_list.paths[i]);
+	}
 }
 
 void MapUpdate(Map *map) {
@@ -62,7 +66,15 @@ void MapDraw(Map *map) {
 		Node *node = &map->nodes[i];
 
 		DrawText(map->nodes[i].label, map->nodes[i].position.x - 64, map->nodes[i].position.y + 140, 64, RAYWHITE);
-		//GuiDrawText(node->label, (Rectangle){node->position.x, node->position.y, 320, 128}, TEXT_ALIGN_LEFT, RAYWHITE);
+	}
+}
+
+void MapClose(Map *map) {
+	// Unload background textures
+	puts("Unloading backgrounds...");
+	for(uint8_t i = 0; i < map->bg_list.count; i++) {
+		UnloadTexture(map->backgrounds[i]);
+		printf("Unloading background[%d]: %s\n", i, map->bg_list.paths[i]);
 	}
 }
 
@@ -91,15 +103,17 @@ void MapRead(Map *map, char *file_path) {
 	while(fgets(line, sizeof(line), pF)) {
 		char *eq = strchr(line, '=');
 		if(!eq) {
+			// Set section
 			if(line[0] == '[') 
-				// Set section
 				section++;
+			/*
 			else if(line[0] == '_') {
 				// Set node edge reference indices
 				unsigned char e;
 				sscanf(line, "_%hhu", &e);
 				curr_node->edges[curr_node->edge_count++] = e;
 			}
+			*/
 
 			continue;
 		}
@@ -142,6 +156,14 @@ void MapRead(Map *map, char *file_path) {
 				char bg_id;
 				sscanf(val, "%hhu", &bg_id);
 				curr_node->bg_id = bg_id;	
+				continue;
+			}
+		
+			// Set edge reference indices
+			if(strcmp(key, "e") == 0) {
+				unsigned char e;
+				sscanf(val, "%hhu", &e);
+				curr_node->edges[curr_node->edge_count++] = e;
 				continue;
 			}
 			
@@ -207,15 +229,17 @@ void MapWrite(Map *map, char *file_path) {
 
 	for(uint8_t i = 0; i < map->node_count; i++) {
 		Node *node = &map->nodes[i];
+
+		char label_out[sizeof(node->label)-1];
+		memcpy(label_out, node->label, sizeof(label_out));
 		
 		fprintf(pF, "\nid=%d\n", i);
 		fprintf(pF, "label=%s\n", node->label);
 		fprintf(pF, "pos={%f, %f}\n", node->position.x, node->position.y);
 		fprintf(pF, "background_id=%d\n", node->bg_id);
-		//fprintf(pF, "edge_count=%d\n", node->edge_count);
 
 		for(uint8_t n = 0; n < map->nodes[i].edge_count; n++)
-			fprintf(pF, "_%d\n", node->edges[n]);
+			fprintf(pF, "e=%d\n", node->edges[n]);
 	}
 
 	fputs("\n[edges]\n", pF);
